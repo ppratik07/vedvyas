@@ -23,7 +23,7 @@ export default function Commentary({ verse }: CommentaryProps) {
 
   const entry = verse[activeTab];
   const text = entry?.ec || entry?.et || "";
-  const author = entry?.author || "";
+  const author = verse.aiGenerated ? "Written by AI" : entry?.author || "";
 
   const PREVIEW_CHARS = 300;
   const showExpand = text.length > PREVIEW_CHARS;
@@ -47,7 +47,7 @@ export default function Commentary({ verse }: CommentaryProps) {
                     : "text-[#8B6344] hover:text-[#C17D3C]"
                 }`}
               >
-                {t.label}
+                {verse.aiGenerated ? (t.id === "prabhu" ? "Translation (AI)" : "Commentary (AI)") : t.label}
               </button>
             );
           })}

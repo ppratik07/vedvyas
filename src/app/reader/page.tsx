@@ -1,30 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import ScriptureCard from "@/components/explorer/ScriptureCard";
 import { SCRIPTURES } from "@/lib/data/scriptures";
-import { getProgress } from "@/lib/store/userProgress";
-import type { Scripture } from "@/lib/types";
+import { useProgress } from "@/hooks/useProgress";
 import { Library } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function CollectionsPage() {
-  const [scriptures, setScriptures] = useState<Scripture[]>(
-    SCRIPTURES.map((s) => ({ ...s, completionPercent: 0, lastReadLabel: "Not started" }))
-  );
-
-  useEffect(() => {
-    const p = getProgress();
-    setScriptures(
-      SCRIPTURES.map((s) => ({
-        ...s,
-        completionPercent: p.scriptureProgress[s.id] ?? 0,
-        lastReadLabel: p.scriptureProgress[s.id] ? s.lastReadLabel : "Not started",
-      }))
-    );
-  }, []);
+  const { progress } = useProgress();
+  const scriptures = SCRIPTURES.map((s) => {
+    const pct = progress?.scriptureProgress[s.id] ?? 0;
+    return { ...s, completionPercent: pct, lastReadLabel: pct ? s.lastReadLabel : "Not started" };
+  });
 
   return (
     <div className="min-h-screen flex flex-col">

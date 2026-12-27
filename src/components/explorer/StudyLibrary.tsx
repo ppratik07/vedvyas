@@ -1,30 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SCRIPTURES } from "@/lib/data/scriptures";
 import ScriptureCard from "./ScriptureCard";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getProgress } from "@/lib/store/userProgress";
-import type { Scripture } from "@/lib/types";
+import { useProgress } from "@/hooks/useProgress";
 
 export default function StudyLibrary() {
   const router = useRouter();
-  const [scriptures, setScriptures] = useState<Scripture[]>(
-    SCRIPTURES.map((s) => ({ ...s, completionPercent: 0, lastReadLabel: "Not started" }))
-  );
-
-  useEffect(() => {
-    const p = getProgress();
-    setScriptures(
-      SCRIPTURES.map((s) => ({
-        ...s,
-        completionPercent: p.scriptureProgress[s.id] ?? 0,
-        lastReadLabel: p.scriptureProgress[s.id] ? s.lastReadLabel : "Not started",
-      }))
-    );
-  }, []);
+  const { progress } = useProgress();
+  const scriptures = SCRIPTURES.map((s) => {
+    const pct = progress?.scriptureProgress[s.id] ?? 0;
+    return { ...s, completionPercent: pct, lastReadLabel: pct ? s.lastReadLabel : "Not started" };
+  });
 
   return (
     <section>

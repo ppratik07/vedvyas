@@ -17,6 +17,7 @@ export interface GitaVerse {
   verse: number;
   slok: string;
   transliteration: string;
+  aiGenerated?: boolean;
   tej?: CommentaryEntry;
   siva?: CommentaryEntry;
   purohit?: CommentaryEntry;

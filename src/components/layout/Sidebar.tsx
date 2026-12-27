@@ -7,7 +7,7 @@ import { BookMarked, Search, Compass, LineChart, Settings } from "lucide-react";
 const SIDEBAR_ITEMS = [
   { label: "Library",        href: "/",       icon: BookMarked, match: (p: string) => p === "/" },
   { label: "Deep Search",    href: "/search", icon: Search,     match: (p: string) => p.startsWith("/search") },
-  { label: "Journal",        href: "/stats",  icon: Compass,    match: (p: string) => false },
+  { label: "Journal",        href: "/stats",  icon: Compass,    match: () => false },
   { label: "Scholarly Stats",href: "/stats",  icon: LineChart,  match: (p: string) => p.startsWith("/stats") },
 ];
 

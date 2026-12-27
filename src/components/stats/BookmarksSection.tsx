@@ -1,14 +1,13 @@
 "use client";
 
 import { useProgress } from "@/hooks/useProgress";
-import Link from "next/link";
 import { Bookmark, BookMarked } from "lucide-react";
 
 export default function BookmarksSection() {
   const { progress } = useProgress();
   if (!progress) return null;
 
-  const bookmarks = progress.bookmarks.slice(0, 3);
+  const bookmarks = progress.bookmarks;
 
   return (
     <div className="bg-white rounded-2xl border border-[#E8D5B8] overflow-hidden shadow-sm">
@@ -18,7 +17,6 @@ export default function BookmarksSection() {
           <BookMarked size={14} className="text-[#C17D3C]" />
           <h3 className="font-semibold text-[#3B2415] text-sm">Bookmarks</h3>
         </div>
-        <button className="text-xs text-[#C17D3C] hover:text-[#9B6020] font-medium transition-colors">Manage</button>
       </div>
 
       {bookmarks.length === 0 ? (

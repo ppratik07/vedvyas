@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { accounts, userProgress } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { createSession } from "@/lib/session";
+import { isEmailConfigured } from "@/lib/email";
+import { sendVerificationEmail } from "@/lib/verification";
 import { allow } from "@/lib/rate-limit";
 import { clientIp, readJson, tooManyRequests } from "@/lib/request";
 import { randomUUID } from "crypto";
@@ -45,7 +47,11 @@ export async function POST(req: NextRequest) {
       await tx.insert(userProgress).values({ id: progressId, accountId });
     });
 
-    await createSession(accountId);
+    await createSession(accountId, 0);
+
+    if (isEmailConfigured()) {
+      after(() => sendVerificationEmail(accountId, normalizedEmail).catch((err) => console.error("[register] verification email", err.message)));
+    }
 
     return NextResponse.json({
       id: accountId,

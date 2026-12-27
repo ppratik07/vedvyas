@@ -210,6 +210,7 @@ async function generate(scripture: string, chapter: number, verse: number): Prom
     verse,
     slok: parsed.slok,
     transliteration: parsed.transliteration ?? "",
+    aiGenerated: true,
     prabhu: parsed.prabhu,
     sankar: parsed.sankar,
   };

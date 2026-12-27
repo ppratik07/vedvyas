@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { BookMarked, Settings, User, ChevronDown, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRef, useState, useEffect } from "react";
@@ -15,7 +15,6 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, ready } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -68,12 +67,12 @@ export default function Navbar() {
 
       {/* Right icons */}
       <div className="flex items-center gap-1">
-        <button className="p-2 text-[#8B6344] hover:text-[#C17D3C] rounded-lg hover:bg-[#F5E6D0] transition-colors">
+        <Link href="/stats" aria-label="Bookmarks and journal" className="p-2 text-[#8B6344] hover:text-[#C17D3C] rounded-lg hover:bg-[#F5E6D0] transition-colors">
           <BookMarked size={17} />
-        </button>
-        <button className="p-2 text-[#8B6344] hover:text-[#C17D3C] rounded-lg hover:bg-[#F5E6D0] transition-colors">
+        </Link>
+        <Link href="/account" aria-label="Account settings" className="p-2 text-[#8B6344] hover:text-[#C17D3C] rounded-lg hover:bg-[#F5E6D0] transition-colors">
           <Settings size={17} />
-        </button>
+        </Link>
 
         {/* User avatar / dropdown */}
         {ready && (

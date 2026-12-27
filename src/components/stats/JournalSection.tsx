@@ -1,7 +1,6 @@
 "use client";
 
 import { useProgress } from "@/hooks/useProgress";
-import Link from "next/link";
 import { PenLine, Clock } from "lucide-react";
 
 function timeAgo(isoDate: string): string {
@@ -18,7 +17,7 @@ export default function JournalSection() {
   const { progress } = useProgress();
   if (!progress) return null;
 
-  const recent = progress.journal.slice(0, 2);
+  const recent = progress.journal;
 
   return (
     <div className="bg-white rounded-2xl border border-[#E8D5B8] overflow-hidden shadow-sm">
@@ -28,9 +27,6 @@ export default function JournalSection() {
           <PenLine size={14} className="text-[#C17D3C]" />
           <h3 className="font-semibold text-[#3B2415] text-sm">My Journal</h3>
         </div>
-        <Link href="/stats" className="text-xs text-[#C17D3C] hover:text-[#9B6020] font-medium transition-colors">
-          View All
-        </Link>
       </div>
 
       {recent.length === 0 ? (

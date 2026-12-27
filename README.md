@@ -55,8 +55,8 @@ journal entries, and AI-assisted study tools.
    `SESSION_SECRET` signs login cookies and must be at least 32 characters; generate
    one with `openssl rand -hex 32`. `DATABASE_URL` is required for authentication and progress features.
    AI settings are optional. Set all three `AZURE_OPENAI_*` values to use Azure, or
-   `OPENAI_API_KEY` to use OpenAI. With neither, search returns a built-in sample
-   response.
+   `OPENAI_API_KEY` to use OpenAI. With neither, AI search and AI verses are
+   unavailable.
 
 5. Create the database tables using Drizzle:
 
@@ -91,3 +91,12 @@ Build and start the application locally with:
 npm run build
 npm run start
 ```
+
+## Email, database changes and checks
+
+- Password reset and email verification need `RESEND_API_KEY`, `EMAIL_FROM` and
+  `APP_URL` (the site's public address).
+- Apply the SQL files in `supabase/migrations` to the database before deploying code
+  that depends on them.
+- `npm run lint`, `npm run typecheck` and `npm test` run in CI on every pull request.
+- `GET /api/health` returns 200 when the app can reach its database.

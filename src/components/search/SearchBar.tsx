@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 
 const SUGGESTIONS = ["Purpose of Dharma", "Meditation in Vedas", "Nature of Brahman", "What is Moksha?"];
@@ -15,9 +14,12 @@ interface SearchBarProps {
 export default function SearchBar({ initialQuery = "", onSearch, isLoading }: SearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
 
-  useEffect(() => {
+  // Follow the parent's query when it changes (adjusting state during render, not in an effect)
+  const [previous, setPrevious] = useState(initialQuery);
+  if (previous !== initialQuery) {
+    setPrevious(initialQuery);
     setQuery(initialQuery);
-  }, [initialQuery]);
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -6,6 +6,8 @@ export const accounts = pgTable("accounts", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  sessionVersion: integer("session_version").default(0).notNull(),
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
 }).enableRLS();
 
 export const userProgress = pgTable("user_progress", {

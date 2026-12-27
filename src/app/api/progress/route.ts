@@ -7,6 +7,23 @@ import { getSessionAccountId } from "@/lib/session";
 import { allow } from "@/lib/rate-limit";
 import { readJson, tooManyRequests } from "@/lib/request";
 import { parseProgress } from "@/lib/validation";
+import { mergeProgress } from "@/lib/merge";
+
+function toProgress(row: typeof userProgress.$inferSelect): UserProgress {
+  return {
+    _v: 1,
+    versesRead: row.versesRead,
+    streakDays: row.streakDays,
+    lastReadDate: row.lastReadDate,
+    streakHistory: row.streakHistory ?? [],
+    milestones: row.milestones,
+    bookmarks: (row.bookmarks as UserProgress["bookmarks"]) ?? [],
+    journal: (row.journal as UserProgress["journal"]) ?? [],
+    scriptureProgress: row.scriptureProgress ?? {},
+    currentReadingPath: row.currentReadingPath,
+    readingPathIndex: row.readingPathIndex,
+  };
+}
 
 // GET /api/progress — returns the signed-in user's progress
 export async function GET() {
@@ -17,20 +34,7 @@ export async function GET() {
     const rows = await db.select().from(userProgress).where(eq(userProgress.accountId, accountId));
     if (rows.length === 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const row = rows[0];
-    const progress: UserProgress = {
-      _v: 1,
-      versesRead: row.versesRead,
-      streakDays: row.streakDays,
-      lastReadDate: row.lastReadDate,
-      streakHistory: (row.streakHistory as string[]) ?? [],
-      milestones: row.milestones,
-      bookmarks: (row.bookmarks as UserProgress["bookmarks"]) ?? [],
-      journal: (row.journal as UserProgress["journal"]) ?? [],
-      scriptureProgress: (row.scriptureProgress as Record<string, number>) ?? {},
-      currentReadingPath: row.currentReadingPath,
-      readingPathIndex: row.readingPathIndex,
-    };
+    const progress = toProgress(rows[0]);
     return NextResponse.json({ progress });
   } catch (err) {
     console.error("[progress GET]", err);
@@ -50,22 +54,28 @@ export async function PUT(req: NextRequest) {
     const progress = parseProgress(body?.progress);
     if (!progress) return NextResponse.json({ error: "Invalid progress" }, { status: 400 });
 
-    await db
-      .update(userProgress)
-      .set({
-        versesRead: progress.versesRead,
-        streakDays: progress.streakDays,
-        lastReadDate: progress.lastReadDate ?? "",
-        streakHistory: progress.streakHistory,
-        milestones: progress.milestones,
-        bookmarks: progress.bookmarks,
-        journal: progress.journal,
-        scriptureProgress: progress.scriptureProgress,
-        currentReadingPath: progress.currentReadingPath,
-        readingPathIndex: progress.readingPathIndex,
-        updatedAt: new Date(),
-      })
-      .where(eq(userProgress.accountId, accountId));
+    // Lock the row and merge, so two devices saving at once don't erase each other
+    await db.transaction(async (tx) => {
+      const [row] = await tx.select().from(userProgress).where(eq(userProgress.accountId, accountId)).for("update");
+      if (!row) return;
+      const merged = mergeProgress(toProgress(row), progress);
+      await tx
+        .update(userProgress)
+        .set({
+          versesRead: merged.versesRead,
+          streakDays: merged.streakDays,
+          lastReadDate: merged.lastReadDate ?? "",
+          streakHistory: merged.streakHistory,
+          milestones: merged.milestones,
+          bookmarks: merged.bookmarks,
+          journal: merged.journal,
+          scriptureProgress: merged.scriptureProgress,
+          currentReadingPath: merged.currentReadingPath,
+          readingPathIndex: merged.readingPathIndex,
+          updatedAt: new Date(),
+        })
+        .where(eq(userProgress.accountId, accountId));
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

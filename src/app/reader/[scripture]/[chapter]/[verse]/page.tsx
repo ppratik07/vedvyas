@@ -1,7 +1,8 @@
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import ReaderClient from "./ReaderClient";
-import { fetchGitaVerse, FALLBACK_VERSE } from "@/lib/api/gita";
+import Link from "next/link";
+import { fetchGitaVerse, getGitaVerseCount, FALLBACK_VERSE } from "@/lib/api/gita";
 import type { GitaVerse } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { SCRIPTURES } from "@/lib/data/scriptures";
@@ -70,16 +71,17 @@ const STATIC_FALLBACKS: Record<string, GitaVerse> = {
   },
 };
 
-async function fetchNonGitaVerse(scripture: string, chapter: number, verse: number): Promise<GitaVerse> {
+async function fetchNonGitaVerse(scripture: string, chapter: number, verse: number): Promise<GitaVerse | null> {
   if (isValidVerseRef(scripture, chapter, verse)) {
     try {
-      return await getGeneratedVerse(scripture, chapter, verse);
+      return { ...(await getGeneratedVerse(scripture, chapter, verse)), aiGenerated: true };
     } catch (err) {
       console.error("[reader]", (err as Error).message);
     }
   }
-  const fallback = STATIC_FALLBACKS[scripture] ?? STATIC_FALLBACKS["rig-veda"];
-  return { ...fallback, _id: `${scripture}-${chapter}-${verse}`, chapter, verse };
+  // Each stored passage belongs to 1.1 only; never show it under another number
+  const fallback = chapter === 1 && verse === 1 ? STATIC_FALLBACKS[scripture] : undefined;
+  return fallback ?? null;
 }
 
 export default async function ReaderPage({ params }: Params) {
@@ -89,9 +91,10 @@ export default async function ReaderPage({ params }: Params) {
 
   if (isNaN(ch) || isNaN(v) || ch < 1 || v < 1) notFound();
 
-  let verseData: GitaVerse;
+  let verseData: GitaVerse | null;
   if (scripture === "bhagavad-gita") {
-    verseData = (await fetchGitaVerse(ch, v)) ?? FALLBACK_VERSE;
+    if (ch > 18 || v > getGitaVerseCount(ch)) notFound();
+    verseData = (await fetchGitaVerse(ch, v)) ?? (ch === FALLBACK_VERSE.chapter && v === FALLBACK_VERSE.verse ? FALLBACK_VERSE : null);
   } else if (NON_GITA_SCRIPTURES.has(scripture)) {
     verseData = await fetchNonGitaVerse(scripture, ch, v);
   } else {
@@ -107,12 +110,21 @@ export default async function ReaderPage({ params }: Params) {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar title={scriptureTitle} subtitle="Sacred Text" />
         <div className="flex-1 flex flex-col overflow-hidden bg-white">
-          <ReaderClient
-            verse={verseData}
-            scripture={scripture}
-            chapter={ch}
-            verseNum={v}
-          />
+          {verseData ? (
+            <ReaderClient
+              key={`${scripture}-${ch}-${v}`}
+              verse={verseData}
+              scripture={scripture}
+              chapter={ch}
+              verseNum={v}
+            />
+          ) : (
+            <div className="p-10 text-center text-[#8B6344]">
+              <p className="font-display text-xl text-[#3B2415] mb-2">This verse isn&apos;t available right now</p>
+              <p className="text-sm mb-4">{scriptureTitle} {ch}.{v} couldn&apos;t be loaded. Please try again later.</p>
+              <Link href="/reader" className="text-sm text-[#C17D3C] hover:underline">Back to collections</Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

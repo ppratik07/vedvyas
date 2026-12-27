@@ -4,7 +4,6 @@ import * as schema from "./schema";
 
 // Singleton pattern — prevents multiple connections during Next.js hot reload
 declare global {
-  // eslint-disable-next-line no-var
   var _pgClient: postgres.Sql | undefined;
 }
 

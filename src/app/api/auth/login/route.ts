@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email or password is incorrect" }, { status: 401 });
     }
 
-    await createSession(account.id);
+    await createSession(account.id, account.sessionVersion);
 
     return NextResponse.json({
       id: account.id,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GITA_VERSE_COUNTS } from "@/lib/data/scriptures";
 
 interface VerseNavigationProps {

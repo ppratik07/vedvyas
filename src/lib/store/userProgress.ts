@@ -2,8 +2,9 @@
 
 import type { UserProgress, Bookmark, JournalEntry } from "@/lib/types";
 import { getAuthUser, logoutUser } from "@/lib/store/auth";
+import { emitStoreChange } from "@/lib/store/events";
 
-const STORAGE_KEY = "vedvyas_progress";
+export const STORAGE_KEY = "vedvyas_progress";
 
 export const FRESH_PROGRESS: UserProgress = {
   _v: 1,
@@ -47,6 +48,7 @@ export function getProgress(): UserProgress {
 function saveProgressLocal(progress: UserProgress): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  emitStoreChange();
 }
 
 /** Write to localStorage and async-sync to DB if user is logged in. */
@@ -84,7 +86,12 @@ export async function loadProgressFromDb(): Promise<void> {
   }
 }
 
-export function markVerseRead(scriptureId: string): void {
+/** Counts a verse once per browser tab session and updates the streak. */
+export function markVerseRead(verseRef: string): void {
+  const seenKey = `vedvyas_read:${verseRef}`;
+  if (sessionStorage.getItem(seenKey)) return;
+  sessionStorage.setItem(seenKey, "1");
+
   const p = getProgress();
   const today = new Date().toISOString().split("T")[0];
 

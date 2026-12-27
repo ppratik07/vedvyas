@@ -33,10 +33,15 @@ function SearchContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: q }),
       });
-      if (!res.ok) throw new Error("Search failed");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setResult(null);
+        setError(body?.error ?? "Unable to complete the search. Please try again.");
+        return;
+      }
       const data: SearchResult = await res.json();
       setResult(data);
-    } catch (err) {
+    } catch {
       setError("Unable to complete the search. Please try again.");
     } finally {
       setIsLoading(false);
@@ -45,7 +50,7 @@ function SearchContent() {
 
   // Auto-search on initial load if query present
   useEffect(() => {
-    if (initialQuery) doSearch(initialQuery);
+    if (initialQuery) queueMicrotask(() => doSearch(initialQuery));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

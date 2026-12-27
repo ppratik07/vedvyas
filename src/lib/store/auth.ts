@@ -1,6 +1,8 @@
 "use client";
 
-const AUTH_KEY = "vedvyas_auth";
+import { emitStoreChange } from "@/lib/store/events";
+
+export const AUTH_KEY = "vedvyas_auth";
 
 export interface AuthUser {
   name: string;
@@ -27,10 +29,14 @@ export function loginUser(name: string, email: string, accountId: string): AuthU
     accountId,
   };
   localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  emitStoreChange();
   return user;
 }
 
 export function logoutUser(): void {
   localStorage.removeItem(AUTH_KEY);
+  // Journal and bookmarks must not stay behind on a shared computer
+  localStorage.removeItem("vedvyas_progress");
+  emitStoreChange();
   fetch("/api/auth/logout", { method: "POST", keepalive: true }).catch(() => {/* best-effort */});
 }

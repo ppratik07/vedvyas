@@ -40,19 +40,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Query is required" }, { status: 400 });
     }
 
-    // No keys configured — return mock data
+    // Never pass off canned text as an answer to the user's question
     if (!isAiConfigured()) {
-      const mock: SearchResult = {
-        synthesis: `<p>In the <em>Bhagavad Gita</em>, <strong>Karma</strong> is not merely a system of cosmic retribution, but a path toward spiritual liberation (<em>Moksha</em>). Krishna emphasizes that action is inevitable for all living beings, yet the binding nature of action can be transcended through the practice of <strong>Nishkama Karma</strong> — action performed without attachment to the results.</p><p>&ldquo;You have a right to perform your prescribed duty, but you are not entitled to the fruits of actions. Never consider yourself to be the cause of the results of your activities, nor be attached to inaction.&rdquo;</p><p>The synthesis of various commentaries suggests that 'Karma' operates on three levels: <strong>Karma</strong> (right action), <em>Vikarma</em> (wrong action), and <strong>Akarma</strong> (inaction or selfless action). To achieve tranquility, one must transform everyday work into a form of sacrificial offering (<em>Yajna</em>), thereby neutralizing the karmic seeds that lead to further rebirth.</p>`,
-        citations: [
-          { id: "BG 2.47", verse: "karmany-evadhikaras te ma phaleshu kadachana...", context: "On the nature of action", href: "/reader/bhagavad-gita/2/47" },
-          { id: "BG 4.17", verse: "karmano hy api boddhavyam boddhavyam cha vikarmanah...", context: "On understanding right and wrong action", href: "/reader/bhagavad-gita/4/17" },
-          { id: "BG 3.9", verse: "yajnarthat karmano nyatra loko yam karma-bandhanah...", context: "On sacrifice and freedom from bondage", href: "/reader/bhagavad-gita/3/9" },
-        ],
-        relatedConcepts: ["Svadharma", "Bhakti Yoga", "Prakriti", "Gunas", "Samsara", "Purushartha"],
-        visualStudyTitle: "The Path of Renunciation",
-      };
-      return NextResponse.json(mock);
+      return NextResponse.json({ error: "AI search isn't available yet." }, { status: 503 });
     }
 
     // Caps total AI spend even if client IPs are spoofed

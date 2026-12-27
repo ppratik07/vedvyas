@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useProgress } from "@/hooks/useProgress";
+import { addBookmark, markVerseRead } from "@/lib/store/userProgress";
 import { ZoomIn, ZoomOut, Share2, Bookmark } from "lucide-react";
 import VerseDisplay from "@/components/reader/VerseDisplay";
 import Commentary from "@/components/reader/Commentary";
@@ -17,6 +19,34 @@ interface ReaderClientProps {
 
 export default function ReaderClient({ verse, scripture, chapter, verseNum }: ReaderClientProps) {
   const [fontSize, setFontSize] = useState(16);
+  const [copied, setCopied] = useState(false);
+  const { progress } = useProgress();
+  const reference = `${scripture} ${chapter}.${verseNum}`;
+  const bookmarked = progress?.bookmarks.some((b) => b.reference === reference) ?? false;
+
+  useEffect(() => {
+    markVerseRead(reference);
+  }, [reference]);
+
+  const bookmark = () => {
+    if (bookmarked) return;
+    addBookmark({
+      title: `Verse ${chapter}.${verseNum}`,
+      reference,
+      preview: verse.slok.slice(0, 500),
+      tags: verse.aiGenerated ? ["AI generated"] : [],
+    });
+  };
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link", window.location.href);
+    }
+  };
 
   return (
     <div className="flex flex-col flex-1">
@@ -36,12 +66,23 @@ export default function ReaderClient({ verse, scripture, chapter, verseNum }: Re
         >
           <ZoomOut size={16} />
         </button>
-        <button className="p-1.5 text-[#8B6344] hover:text-[#C17D3C] rounded hover:bg-[#F5E6D0]">
-          <Bookmark size={16} />
+        <button
+          onClick={bookmark}
+          className="p-1.5 text-[#8B6344] hover:text-[#C17D3C] rounded hover:bg-[#F5E6D0]"
+          title={bookmarked ? "Bookmarked" : "Bookmark this verse"}
+          aria-label={bookmarked ? "Bookmarked" : "Bookmark this verse"}
+        >
+          <Bookmark size={16} className={bookmarked ? "fill-[#C17D3C] text-[#C17D3C]" : ""} />
         </button>
-        <button className="p-1.5 text-[#8B6344] hover:text-[#C17D3C] rounded hover:bg-[#F5E6D0]">
+        <button
+          onClick={share}
+          className="p-1.5 text-[#8B6344] hover:text-[#C17D3C] rounded hover:bg-[#F5E6D0]"
+          title="Copy link"
+          aria-label="Copy link"
+        >
           <Share2 size={16} />
         </button>
+        {copied && <span role="status" className="text-xs text-[#8B6344]">Link copied</span>}
       </div>
 
       {/* Main reading area */}
@@ -53,13 +94,19 @@ export default function ReaderClient({ verse, scripture, chapter, verseNum }: Re
 
         {/* Center: verse content */}
         <div className="flex-1 min-w-0 px-4 py-8 flex flex-col gap-8">
+          {verse.aiGenerated && (
+            <p role="note" className="text-xs text-[#7A4A12] bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
+              <strong>AI-generated text.</strong> The Sanskrit, translation and commentary below were written by an AI model,
+              not taken from a source edition. They may be inaccurate or invented. Check a printed or scholarly edition before relying on them.
+            </p>
+          )}
           <VerseDisplay verse={verse} fontSize={fontSize} />
           <Commentary verse={verse} />
         </div>
 
         {/* Right: scholarly notes */}
         <div className="w-56 shrink-0 p-4 pt-8 hidden lg:block">
-          <ScholarlyNote />
+          <ScholarlyNote reference={reference} quote={verse.slok.slice(0, 500)} />
         </div>
       </div>
 
