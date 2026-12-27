@@ -10,9 +10,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "🪷",
     chaptersCount: 18,
     chapterLabel: "Chapter",
-    completionPercent: 45,
-    lastReadLabel: "Ch 8: The Eternal God",
-    lastReadRef: "/reader/bhagavad-gita/8/1",
     href: "/reader/bhagavad-gita/1/1",
   },
   {
@@ -24,9 +21,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "🏹",
     chaptersCount: 7,
     chapterLabel: "Kanda",
-    completionPercent: 12,
-    lastReadLabel: "Bala Kanda: Verse 42",
-    lastReadRef: "/reader/ramayana/1/42",
     href: "/reader/ramayana/1/1",
   },
   {
@@ -38,9 +32,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "⚔️",
     chaptersCount: 18,
     chapterLabel: "Parva",
-    completionPercent: 62,
-    lastReadLabel: "Shanti Parva",
-    lastReadRef: "/reader/mahabharata/12/1",
     href: "/reader/mahabharata/1/1",
   },
   {
@@ -52,9 +43,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "🔥",
     chaptersCount: 10,
     chapterLabel: "Mandala",
-    completionPercent: 5,
-    lastReadLabel: "Mandala 1: Agni Sukta",
-    lastReadRef: "/reader/rig-veda/1/1",
     href: "/reader/rig-veda/1/1",
   },
   {
@@ -64,11 +52,8 @@ export const SCRIPTURES: Scripture[] = [
     description: "The philosophical heart of Vedanta — exploring Brahman, Atman, and ultimate reality.",
     coverGradient: "from-rose-900 via-rose-700 to-rose-500",
     coverEmoji: "🕉️",
-    chaptersCount: 12,
+    chaptersCount: 10,
     chapterLabel: "Text",
-    completionPercent: 28,
-    lastReadLabel: "Katha Upanishad",
-    lastReadRef: "/reader/upanishads/2/1",
     href: "/reader/upanishads/1/1",
   },
   {
@@ -80,9 +65,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "⚖️",
     chaptersCount: 15,
     chapterLabel: "Book",
-    completionPercent: 0,
-    lastReadLabel: "",
-    lastReadRef: "/reader/arthashastra/1/1",
     href: "/reader/arthashastra/1/1",
   },
   {
@@ -94,9 +76,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "🌺",
     chaptersCount: 12,
     chapterLabel: "Skandha",
-    completionPercent: 0,
-    lastReadLabel: "",
-    lastReadRef: "/reader/bhagavata-purana/1/1",
     href: "/reader/bhagavata-purana/1/1",
   },
   {
@@ -108,9 +87,6 @@ export const SCRIPTURES: Scripture[] = [
     coverEmoji: "🌿",
     chaptersCount: 20,
     chapterLabel: "Kanda",
-    completionPercent: 0,
-    lastReadLabel: "",
-    lastReadRef: "/reader/atharva-veda/1/1",
     href: "/reader/atharva-veda/1/1",
   },
 ];
@@ -119,6 +95,13 @@ export const SCRIPTURES: Scripture[] = [
 export const GITA_VERSE_COUNTS: number[] = [
   0, 47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 55, 20, 35, 27, 20, 24, 28, 78,
 ];
+
+// The other texts have no source edition yet, so each chapter offers a fixed number of verses
+const GENERATED_VERSES_PER_CHAPTER = 30;
+
+export function getVerseCount(scripture: string, chapter: number): number {
+  return scripture === "bhagavad-gita" ? (GITA_VERSE_COUNTS[chapter] ?? 0) : GENERATED_VERSES_PER_CHAPTER;
+}
 
 export const WEEKLY_WISDOM = [
   "Truth can never be found by one who is devoid of courage.",
@@ -129,9 +112,8 @@ export const WEEKLY_WISDOM = [
 ];
 
 export const READING_PATH = [
-  { id: "rig-veda", label: "Rigveda", status: "completed" as const },
-  { id: "samaveda", label: "Samaveda", status: "completed" as const },
-  { id: "yajurveda", label: "Yajurveda", status: "in-progress" as const, progress: 64 },
-  { id: "atharvaveda", label: "Atharvaveda", status: "locked" as const },
-  { id: "upanishads", label: "Upanishads", status: "locked" as const },
+  { id: "rig-veda", label: "Rigveda" },
+  { id: "atharva-veda", label: "Atharvaveda" },
+  { id: "upanishads", label: "Upanishads" },
+  { id: "bhagavad-gita", label: "Bhagavad Gita" },
 ];

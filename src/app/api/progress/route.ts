@@ -8,21 +8,24 @@ import { allow } from "@/lib/rate-limit";
 import { readJson, tooManyRequests } from "@/lib/request";
 import { parseProgress } from "@/lib/validation";
 import { mergeProgress } from "@/lib/merge";
+import { withDerived } from "@/lib/progress";
 
 function toProgress(row: typeof userProgress.$inferSelect): UserProgress {
-  return {
+  return withDerived({
     _v: 1,
     versesRead: row.versesRead,
     streakDays: row.streakDays,
+    bestStreak: row.bestStreak,
     lastReadDate: row.lastReadDate,
     streakHistory: row.streakHistory ?? [],
     milestones: row.milestones,
     bookmarks: (row.bookmarks as UserProgress["bookmarks"]) ?? [],
     journal: (row.journal as UserProgress["journal"]) ?? [],
+    readVerses: row.readVerses ?? {},
     scriptureProgress: row.scriptureProgress ?? {},
     currentReadingPath: row.currentReadingPath,
     readingPathIndex: row.readingPathIndex,
-  };
+  });
 }
 
 // GET /api/progress — returns the signed-in user's progress
@@ -64,11 +67,13 @@ export async function PUT(req: NextRequest) {
         .set({
           versesRead: merged.versesRead,
           streakDays: merged.streakDays,
+          bestStreak: merged.bestStreak,
           lastReadDate: merged.lastReadDate ?? "",
           streakHistory: merged.streakHistory,
           milestones: merged.milestones,
           bookmarks: merged.bookmarks,
           journal: merged.journal,
+          readVerses: merged.readVerses,
           scriptureProgress: merged.scriptureProgress,
           currentReadingPath: merged.currentReadingPath,
           readingPathIndex: merged.readingPathIndex,

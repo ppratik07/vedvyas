@@ -5,15 +5,13 @@ import Sidebar from "@/components/layout/Sidebar";
 import ScriptureCard from "@/components/explorer/ScriptureCard";
 import { SCRIPTURES } from "@/lib/data/scriptures";
 import { useProgress } from "@/hooks/useProgress";
+import { scriptureWithProgress } from "@/lib/progress";
 import { Library } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function CollectionsPage() {
   const { progress } = useProgress();
-  const scriptures = SCRIPTURES.map((s) => {
-    const pct = progress?.scriptureProgress[s.id] ?? 0;
-    return { ...s, completionPercent: pct, lastReadLabel: pct ? s.lastReadLabel : "Not started" };
-  });
+  const scriptures = SCRIPTURES.map((s) => scriptureWithProgress(s, progress));
 
   return (
     <div className="min-h-screen flex flex-col">

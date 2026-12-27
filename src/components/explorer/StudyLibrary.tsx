@@ -6,14 +6,12 @@ import ScriptureCard from "./ScriptureCard";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useProgress } from "@/hooks/useProgress";
+import { scriptureWithProgress } from "@/lib/progress";
 
 export default function StudyLibrary() {
   const router = useRouter();
   const { progress } = useProgress();
-  const scriptures = SCRIPTURES.map((s) => {
-    const pct = progress?.scriptureProgress[s.id] ?? 0;
-    return { ...s, completionPercent: pct, lastReadLabel: pct ? s.lastReadLabel : "Not started" };
-  });
+  const scriptures = SCRIPTURES.map((s) => scriptureWithProgress(s, progress));
 
   return (
     <section>

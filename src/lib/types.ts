@@ -51,10 +51,12 @@ export interface Scripture {
   coverEmoji: string;
   chaptersCount: number;
   chapterLabel: string; // "Chapter" | "Kanda" | "Parva" | "Mandala" | "Text"
+  href: string;
+}
+
+export interface ScriptureWithProgress extends Scripture {
   completionPercent: number;
   lastReadLabel: string;
-  lastReadRef: string;
-  href: string;
 }
 
 // ──────────────────────────────────────────
@@ -82,11 +84,13 @@ export interface UserProgress {
   _v?: number;             // schema version — absent on old demo-seeded data
   versesRead: number;
   streakDays: number;
+  bestStreak: number;
   lastReadDate: string | null;
   streakHistory: string[]; // ISO dates of last 7 days read
   milestones: number;
   bookmarks: Bookmark[];
   journal: JournalEntry[];
+  readVerses: Record<string, string[]>; // scriptureId -> "chapter.verse", most recent last
   scriptureProgress: Record<string, number>; // scriptureId -> % complete
   currentReadingPath: string; // scripture id being focused
   readingPathIndex: number;   // 0-4

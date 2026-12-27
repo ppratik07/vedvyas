@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { complete, isAiConfigured } from "@/lib/ai";
 import type { SearchResult } from "@/lib/types";
+import { citationToHref } from "@/lib/citations";
 import { allow } from "@/lib/rate-limit";
 import { clientIp, readJson, tooManyRequests } from "@/lib/request";
 
@@ -80,15 +81,4 @@ export async function POST(req: NextRequest) {
     console.error("Search API error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
-
-function citationToHref(id: string): string {
-  // Parse "BG 2.47" → /reader/bhagavad-gita/2/47
-  const bgMatch = id.match(/BG\s+(\d+)\.(\d+)/i);
-  if (bgMatch) return `/reader/bhagavad-gita/${bgMatch[1]}/${bgMatch[2]}`;
-
-  const rvMatch = id.match(/RV\s+(\d+)\.(\d+)/i);
-  if (rvMatch) return `/reader/rig-veda/${rvMatch[1]}/${rvMatch[2]}`;
-
-  return "/reader/bhagavad-gita/1/1";
 }

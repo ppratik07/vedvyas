@@ -7,7 +7,8 @@ const DAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 
 export default function StudyStreak() {
   const { progress } = useProgress();
-  const streakDays = progress?.streakDays ?? 14;
+  const streakDays = progress?.streakDays ?? 0;
+  const bestStreak = progress?.bestStreak ?? 0;
   const history = progress?.streakHistory ?? [];
 
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -68,7 +69,7 @@ export default function StudyStreak() {
 
       <div className="flex items-center gap-1.5 relative z-10">
         <TrendingUp size={12} className="text-[#C17D3C]" />
-        <p className="text-[11px] text-[#8B6344] font-medium">Personal best: 32 days</p>
+        <p className="text-[11px] text-[#8B6344] font-medium">Personal best: {bestStreak} {bestStreak === 1 ? "day" : "days"}</p>
       </div>
     </div>
   );

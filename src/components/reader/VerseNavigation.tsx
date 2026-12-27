@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { GITA_VERSE_COUNTS } from "@/lib/data/scriptures";
+import { SCRIPTURES, getVerseCount } from "@/lib/data/scriptures";
 
 interface VerseNavigationProps {
   scripture: string;
@@ -12,8 +12,11 @@ interface VerseNavigationProps {
 
 export default function VerseNavigation({ scripture, chapter, verse }: VerseNavigationProps) {
   const router = useRouter();
-  const verseCount = scripture === "bhagavad-gita" ? (GITA_VERSE_COUNTS[chapter] ?? 30) : 30;
-  const chapterCount = scripture === "bhagavad-gita" ? 18 : 10;
+  const info = SCRIPTURES.find((s) => s.id === scripture);
+  const chapterCount = info?.chaptersCount ?? 1;
+  const chapterLabel = info?.chapterLabel ?? "Chapter";
+  // A search citation can open a verse past the usual range (e.g. Rigveda 10.129)
+  const verseCount = Math.max(getVerseCount(scripture, chapter), verse);
 
   const goTo = (ch: number, v: number) => {
     router.push(`/reader/${scripture}/${ch}/${v}`);
@@ -21,7 +24,7 @@ export default function VerseNavigation({ scripture, chapter, verse }: VerseNavi
 
   const prev = () => {
     if (verse > 1) goTo(chapter, verse - 1);
-    else if (chapter > 1) goTo(chapter - 1, GITA_VERSE_COUNTS[chapter - 1] ?? 1);
+    else if (chapter > 1) goTo(chapter - 1, getVerseCount(scripture, chapter - 1));
   };
 
   const next = () => {
@@ -48,7 +51,7 @@ export default function VerseNavigation({ scripture, chapter, verse }: VerseNavi
           style={{ backgroundImage: "none" }}
         >
           {Array.from({ length: chapterCount }, (_, i) => i + 1).map((ch) => (
-            <option key={ch} value={ch}>Chapter {ch}</option>
+            <option key={ch} value={ch}>{chapterLabel} {ch}</option>
           ))}
         </select>
 

@@ -55,7 +55,7 @@ export default function Sidebar({ title = "Ved Vyas", subtitle = "Digital Sanctu
       {/* Settings at bottom */}
       <div className="mt-4 pt-4 border-t border-[#E8D5B8]">
         <Link
-          href="/settings"
+          href="/account"
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#8B6344] hover:bg-[#F5E6D0] hover:text-[#3B2415] transition-all"
         >
           <Settings size={15} className="text-[#B8906A] shrink-0" />

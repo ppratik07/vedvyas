@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useProgress } from "@/hooks/useProgress";
-import { addBookmark, markVerseRead } from "@/lib/store/userProgress";
+import { useVerseBookmark } from "@/hooks/useVerseBookmark";
+import { markVerseRead } from "@/lib/store/userProgress";
 import { ZoomIn, ZoomOut, Share2, Bookmark } from "lucide-react";
 import VerseDisplay from "@/components/reader/VerseDisplay";
 import Commentary from "@/components/reader/Commentary";
@@ -20,23 +20,11 @@ interface ReaderClientProps {
 export default function ReaderClient({ verse, scripture, chapter, verseNum }: ReaderClientProps) {
   const [fontSize, setFontSize] = useState(16);
   const [copied, setCopied] = useState(false);
-  const { progress } = useProgress();
-  const reference = `${scripture} ${chapter}.${verseNum}`;
-  const bookmarked = progress?.bookmarks.some((b) => b.reference === reference) ?? false;
+  const { reference, bookmarked, bookmark } = useVerseBookmark(verse, scripture, chapter, verseNum);
 
   useEffect(() => {
-    markVerseRead(reference);
-  }, [reference]);
-
-  const bookmark = () => {
-    if (bookmarked) return;
-    addBookmark({
-      title: `Verse ${chapter}.${verseNum}`,
-      reference,
-      preview: verse.slok.slice(0, 500),
-      tags: verse.aiGenerated ? ["AI generated"] : [],
-    });
-  };
+    markVerseRead(scripture, chapter, verseNum);
+  }, [scripture, chapter, verseNum]);
 
   const share = async () => {
     try {

@@ -2,7 +2,7 @@
 
 import { useProgress } from "@/hooks/useProgress";
 import { READING_PATH } from "@/lib/data/scriptures";
-import { Check, Lock } from "lucide-react";
+import { BookOpen, Check } from "lucide-react";
 
 export default function ReadingPath() {
   const { progress } = useProgress();
@@ -12,7 +12,7 @@ export default function ReadingPath() {
     const pct = progress?.scriptureProgress[step.id] ?? 0;
     if (pct >= 100) return { ...step, status: "completed" as const, progress: 100 };
     if (pct > 0) return { ...step, status: "in-progress" as const, progress: pct };
-    return { ...step, status: "locked" as const, progress: 0 };
+    return { ...step, status: "not-started" as const, progress: 0 };
   });
 
   const firstIncompleteIdx = steps.findIndex((s) => s.status !== "completed");
@@ -26,14 +26,14 @@ export default function ReadingPath() {
         <div
           className="absolute top-5 left-8 h-0.5 bg-[#C17D3C]"
           style={{
-            width: `calc(${(completedCount / (steps.length - 1)) * 100}% - 2rem)`,
+            width: `calc(${Math.min(completedCount / (steps.length - 1), 1) * 100}% - 2rem)`,
           }}
         />
 
         {steps.map((step) => {
           const isCompleted = step.status === "completed";
           const isInProgress = step.status === "in-progress";
-          const isLocked = step.status === "locked";
+          const isNotStarted = step.status === "not-started";
 
           return (
             <div key={step.id} className="flex flex-col items-center gap-2 z-10">
@@ -48,8 +48,8 @@ export default function ReadingPath() {
               >
                 {isCompleted ? (
                   <Check size={16} strokeWidth={3} />
-                ) : isLocked ? (
-                  <Lock size={14} />
+                ) : isNotStarted ? (
+                  <BookOpen size={14} />
                 ) : (
                   <span className="text-xs font-bold">📖</span>
                 )}
@@ -61,7 +61,7 @@ export default function ReadingPath() {
                   isInProgress ? "text-[#C17D3C]" : "text-[#B8906A]"
                 }`}>
                   {isCompleted ? "Completed" :
-                   isInProgress ? `${"progress" in step ? step.progress : 0}% Progress` : "Locked"}
+                   isInProgress ? `${step.progress}% Progress` : "Not started"}
                 </p>
               </div>
             </div>

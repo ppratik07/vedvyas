@@ -1,4 +1,5 @@
 import type { UserProgress } from "@/lib/types";
+import { SCRIPTURES } from "@/lib/data/scriptures";
 
 type Obj = Record<string, unknown>;
 
@@ -23,6 +24,18 @@ function list<T>(v: unknown, max: number, item: (x: unknown) => T | null): T[] |
   return out.every((x) => x !== null) ? (out as T[]) : null;
 }
 
+function parseReadVerses(v: unknown): Record<string, string[]> | null {
+  if (!isObj(v)) return null;
+  const out: Record<string, string[]> = {};
+  for (const { id } of SCRIPTURES) {
+    if (!Object.hasOwn(v, id)) continue;
+    const refs = list(v[id], 5000, (r) => (isStr(r, 7) && /^\d+\.\d+$/.test(r) ? r : null));
+    if (!refs) return null;
+    out[id] = refs;
+  }
+  return out;
+}
+
 export function parseProgress(v: unknown): UserProgress | null {
   if (!isObj(v)) return null;
 
@@ -39,10 +52,13 @@ export function parseProgress(v: unknown): UserProgress | null {
     Object.entries(v.scriptureProgress).every(([k, n]) => k.length <= 50 && typeof n === "number" && n >= 0 && n <= 100)
       ? (v.scriptureProgress as Record<string, number>)
       : null;
+  // Tabs opened before these two fields existed don't send them
+  const bestStreak = v.bestStreak ?? 0;
+  const readVerses = parseReadVerses(v.readVerses ?? {});
   const lastReadDate = v.lastReadDate ?? "";
 
   if (
-    !streakHistory || !bookmarks || !journal || !scriptureProgress ||
+    !streakHistory || !bookmarks || !journal || !scriptureProgress || !readVerses || !isInt(bestStreak, 100_000) ||
     !isInt(v.versesRead, 10_000_000) || !isInt(v.streakDays, 100_000) || !isInt(v.milestones, 100_000) ||
     !isInt(v.readingPathIndex, 1000) || !isStr(v.currentReadingPath, 50) || !isStr(lastReadDate, 10)
   ) {
@@ -52,6 +68,7 @@ export function parseProgress(v: unknown): UserProgress | null {
   return {
     versesRead: v.versesRead,
     streakDays: v.streakDays,
+    bestStreak,
     milestones: v.milestones,
     readingPathIndex: v.readingPathIndex,
     currentReadingPath: v.currentReadingPath,
@@ -59,6 +76,7 @@ export function parseProgress(v: unknown): UserProgress | null {
     streakHistory,
     bookmarks: bookmarks as unknown as UserProgress["bookmarks"],
     journal: journal as unknown as UserProgress["journal"],
+    readVerses,
     scriptureProgress,
   };
 }

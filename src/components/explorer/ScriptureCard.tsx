@@ -1,12 +1,12 @@
 "use client";
 
-import type { Scripture } from "@/lib/types";
+import type { ScriptureWithProgress } from "@/lib/types";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface ScriptureCardProps {
-  scripture: Scripture;
+  scripture: ScriptureWithProgress;
   index?: number;
 }
 

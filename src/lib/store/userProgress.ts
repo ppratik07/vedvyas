@@ -3,6 +3,7 @@
 import type { UserProgress, Bookmark, JournalEntry } from "@/lib/types";
 import { getAuthUser, logoutUser } from "@/lib/store/auth";
 import { emitStoreChange } from "@/lib/store/events";
+import { addReadVerse, withDerived } from "@/lib/progress";
 
 export const STORAGE_KEY = "vedvyas_progress";
 
@@ -10,15 +11,22 @@ export const FRESH_PROGRESS: UserProgress = {
   _v: 1,
   versesRead: 0,
   streakDays: 0,
+  bestStreak: 0,
   lastReadDate: "",
   streakHistory: [],
   milestones: 0,
   bookmarks: [],
   journal: [],
+  readVerses: {},
   scriptureProgress: {},
   currentReadingPath: "bhagavad-gita",
   readingPathIndex: 0,
 };
+
+/** Fills in fields that progress saved by an older version doesn't have. */
+export function normalizeProgress(saved: UserProgress): UserProgress {
+  return withDerived({ ...FRESH_PROGRESS, ...saved });
+}
 
 export function resetProgress(): void {
   saveProgress(FRESH_PROGRESS);
@@ -38,7 +46,7 @@ export function getProgress(): UserProgress {
       saveProgressLocal(FRESH_PROGRESS);
       return { ...FRESH_PROGRESS };
     }
-    return parsed;
+    return normalizeProgress(parsed);
   } catch {
     return FRESH_PROGRESS;
   }
@@ -87,7 +95,8 @@ export async function loadProgressFromDb(): Promise<void> {
 }
 
 /** Counts a verse once per browser tab session and updates the streak. */
-export function markVerseRead(verseRef: string): void {
+export function markVerseRead(scripture: string, chapter: number, verse: number): void {
+  const verseRef = `${scripture} ${chapter}.${verse}`;
   const seenKey = `vedvyas_read:${verseRef}`;
   if (sessionStorage.getItem(seenKey)) return;
   sessionStorage.setItem(seenKey, "1");
@@ -96,6 +105,7 @@ export function markVerseRead(verseRef: string): void {
   const today = new Date().toISOString().split("T")[0];
 
   p.versesRead += 1;
+  p.readVerses = addReadVerse(p.readVerses, scripture, `${chapter}.${verse}`);
 
   if (p.lastReadDate !== today) {
     const yesterday = new Date();
@@ -112,25 +122,23 @@ export function markVerseRead(verseRef: string): void {
     }
   }
 
-  saveProgress(p);
+  saveProgress(withDerived(p));
 }
 
 export function addBookmark(bookmark: Omit<Bookmark, "id" | "savedAt">): void {
   const p = getProgress();
-  p.bookmarks.unshift({
-    ...bookmark,
-    id: `bm${Date.now()}`,
-    savedAt: new Date().toISOString(),
+  // Copy, never mutate: these arrays can be FRESH_PROGRESS's own
+  saveProgress({
+    ...p,
+    bookmarks: [{ ...bookmark, id: `bm${Date.now()}`, savedAt: new Date().toISOString() }, ...p.bookmarks],
   });
-  saveProgress(p);
 }
 
 export function addJournalEntry(entry: Omit<JournalEntry, "id" | "createdAt">): void {
   const p = getProgress();
-  p.journal.unshift({
-    ...entry,
-    id: `j${Date.now()}`,
-    createdAt: new Date().toISOString(),
+  // Copy, never mutate: these arrays can be FRESH_PROGRESS's own
+  saveProgress({
+    ...p,
+    journal: [{ ...entry, id: `j${Date.now()}`, createdAt: new Date().toISOString() }, ...p.journal],
   });
-  saveProgress(p);
 }

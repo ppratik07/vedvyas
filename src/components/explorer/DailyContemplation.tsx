@@ -1,6 +1,6 @@
 import type { GitaVerse } from "@/lib/types";
 import Link from "next/link";
-import { Bookmark } from "lucide-react";
+import SaveVerseButton from "@/components/explorer/SaveVerseButton";
 
 interface DailyContemplationProps {
   verse: GitaVerse;
@@ -81,10 +81,7 @@ export default function DailyContemplation({ verse, chapterRef }: DailyContempla
           >
             Read Full Chapter
           </Link>
-          <button className="inline-flex items-center gap-2 border border-white/20 hover:border-white/40 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors">
-            <Bookmark size={14} />
-            Save Verse
-          </button>
+          <SaveVerseButton verse={verse} />
         </div>
       </div>
     </div>
