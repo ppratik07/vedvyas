@@ -3,6 +3,7 @@ import { citationToHref } from "@/lib/citations";
 import { GITA_VERSE_COUNTS, SCRIPTURES } from "@/lib/data/scriptures";
 import { mergeProgress } from "@/lib/merge";
 import { addReadVerse, scriptureWithProgress, withDerived } from "@/lib/progress";
+import { describeReference, toMarkdown } from "@/lib/references";
 import { FRESH_PROGRESS } from "@/lib/store/userProgress";
 import { parseProgress } from "@/lib/validation";
 
@@ -60,5 +61,29 @@ describe("citationToHref", () => {
     expect(citationToHref("RV 10.129")).toBe("/reader/rig-veda/10/129");
     expect(citationToHref("KU 1.1")).toBe("");
     expect(citationToHref("BG 2.99")).toBe("");
+  });
+});
+
+describe("editing and deleting entries", () => {
+  const entry = (id: string, note = "n", updatedAt?: string) => ({ id, reference: "bhagavad-gita 2.47", quote: "q", note, createdAt: "2026-12-27T00:00:00Z", ...(updatedAt && { updatedAt }) });
+  const withJournal = (...journal: ReturnType<typeof entry>[]) => ({ ...FRESH_PROGRESS, journal });
+
+  it("keeps deleted entries deleted, whichever device saves", () => {
+    const afterDelete = mergeProgress(withJournal(entry("a"), entry("b")), { ...withJournal(entry("b")), deletedIds: ["a"] });
+    expect(afterDelete.journal.map((j) => j.id)).toEqual(["b"]);
+    expect(mergeProgress(afterDelete, withJournal(entry("a"), entry("b"))).journal.map((j) => j.id)).toEqual(["b"]);
+  });
+
+  it("keeps the newest edit", () => {
+    const edited = withJournal(entry("a", "new", "2026-12-28T00:00:00Z"));
+    expect(mergeProgress(edited, withJournal(entry("a", "old"))).journal[0].note).toBe("new");
+    expect(mergeProgress(withJournal(entry("a", "old")), edited).journal[0].note).toBe("new");
+    expect(parseProgress(edited)?.journal[0].updatedAt).toBe("2026-12-28T00:00:00Z");
+  });
+
+  it("links and exports saved references", () => {
+    expect(describeReference("bhagavad-gita 2.47")).toEqual({ label: "Bhagavad Gita 2.47", href: "/reader/bhagavad-gita/2/47" });
+    expect(describeReference("What is karma?")).toEqual({ label: "What is karma?", href: null });
+    expect(toMarkdown(withJournal(entry("a", "my note")))).toContain("### Bhagavad Gita 2.47 (2026-12-27)\n\n> q\n\nmy note");
   });
 });

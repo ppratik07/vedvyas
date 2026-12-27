@@ -78,6 +78,7 @@ export interface JournalEntry {
   quote: string;
   note: string;
   createdAt: string;  // ISO date
+  updatedAt?: string; // ISO date, set once edited
 }
 
 export interface UserProgress {
@@ -90,6 +91,7 @@ export interface UserProgress {
   milestones: number;
   bookmarks: Bookmark[];
   journal: JournalEntry[];
+  deletedIds: string[]; // removed bookmarks and journal entries, so other devices don't restore them
   readVerses: Record<string, string[]>; // scriptureId -> "chapter.verse", most recent last
   scriptureProgress: Record<string, number>; // scriptureId -> % complete
   currentReadingPath: string; // scripture id being focused

@@ -1,7 +1,8 @@
 "use client";
 
 import { useProgress } from "@/hooks/useProgress";
-import { PenLine, Clock } from "lucide-react";
+import { PenLine } from "lucide-react";
+import JournalEntryItem from "@/components/stats/JournalEntryItem";
 
 function timeAgo(isoDate: string): string {
   const diff = Date.now() - new Date(isoDate).getTime();
@@ -38,21 +39,7 @@ export default function JournalSection() {
       ) : (
       <div className="flex flex-col divide-y divide-[#F5E6D0]">
         {recent.map((entry) => (
-          <div key={entry.id} className="p-5 hover:bg-[#FDF6EC]/50 transition-colors">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-widest font-bold text-[#C17D3C] bg-[#FDF6EC] px-2 py-0.5 rounded">
-                {entry.reference}
-              </span>
-              <span className="flex items-center gap-1 text-[10px] text-[#B8906A]">
-                <Clock size={9} />
-                {timeAgo(entry.createdAt)}
-              </span>
-            </div>
-            <p className="font-display italic text-[#3B2415] text-sm leading-relaxed mb-2.5">&ldquo;{entry.quote}&rdquo;</p>
-            <p className="text-xs text-[#5C3A20] leading-relaxed border-l-2 border-[#E8D5B8] pl-3">
-              {entry.note}
-            </p>
-          </div>
+          <JournalEntryItem key={entry.id} entry={entry} age={timeAgo(entry.createdAt)} />
         ))}
       </div>
       )}

@@ -1,16 +1,17 @@
 "use client";
 
 import { useProgress } from "@/hooks/useProgress";
-import { addBookmark } from "@/lib/store/userProgress";
+import { addBookmark, removeEntries } from "@/lib/store/userProgress";
 import type { GitaVerse } from "@/lib/types";
 
 export function useVerseBookmark(verse: GitaVerse, scripture: string, chapter: number, verseNum: number) {
   const { progress } = useProgress();
   const reference = `${scripture} ${chapter}.${verseNum}`;
-  const bookmarked = progress?.bookmarks.some((b) => b.reference === reference) ?? false;
+  const existing = progress?.bookmarks.filter((b) => b.reference === reference).map((b) => b.id) ?? [];
+  const bookmarked = existing.length > 0;
 
-  const bookmark = () => {
-    if (bookmarked) return;
+  const toggleBookmark = () => {
+    if (bookmarked) return removeEntries(existing);
     addBookmark({
       title: `Verse ${chapter}.${verseNum}`,
       reference,
@@ -19,5 +20,5 @@ export function useVerseBookmark(verse: GitaVerse, scripture: string, chapter: n
     });
   };
 
-  return { reference, bookmarked, bookmark };
+  return { reference, bookmarked, toggleBookmark };
 }

@@ -24,6 +24,7 @@ export const userProgress = pgTable("user_progress", {
   milestones: integer("milestones").default(0).notNull(),
   bookmarks: jsonb("bookmarks").$type<object[]>().default([]).notNull(),
   journal: jsonb("journal").$type<object[]>().default([]).notNull(),
+  deletedIds: jsonb("deleted_ids").$type<string[]>().default([]).notNull(),
   readVerses: jsonb("read_verses").$type<Record<string, string[]>>().default({}).notNull(),
   scriptureProgress: jsonb("scripture_progress").$type<Record<string, number>>().default({}).notNull(),
   currentReadingPath: text("current_reading_path").default("bhagavad-gita").notNull(),

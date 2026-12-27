@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
+import ExportButton from "@/components/stats/ExportButton";
 import StatsOverview from "@/components/stats/StatsOverview";
 import ReadingPath from "@/components/stats/ReadingPath";
 import JournalSection from "@/components/stats/JournalSection";
@@ -15,10 +16,13 @@ export default function StatsPage() {
         <main className="flex-1 overflow-y-auto p-6 lg:p-8">
           <div className="max-w-5xl mx-auto w-full flex flex-col gap-6">
             {/* Header */}
-            <div className="border-b border-[#E8D5B8] pb-5">
+            <div className="border-b border-[#E8D5B8] pb-5 flex flex-wrap items-end justify-between gap-4">
+              <div>
               <p className="text-xs uppercase tracking-widest text-[#B8906A] font-semibold mb-1">Overview</p>
               <h1 className="font-display text-3xl font-bold text-[#3B2415]">Sanctuary Overview</h1>
               <p className="text-sm text-[#8B6344] mt-1">Your path of contemplation and growth.</p>
+              </div>
+              <ExportButton />
             </div>
 
             <StatsOverview />

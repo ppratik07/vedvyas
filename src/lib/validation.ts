@@ -1,6 +1,8 @@
 import type { UserProgress } from "@/lib/types";
 import { SCRIPTURES } from "@/lib/data/scriptures";
 
+export const MAX_DELETED_IDS = 5000;
+
 type Obj = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
@@ -45,20 +47,26 @@ export function parseProgress(v: unknown): UserProgress | null {
     const tags = list((b as Obj)?.tags, 20, (t) => (isStr(t, 50) ? t : null));
     return base && tags ? { ...base, tags } : null;
   });
-  const journal = list(v.journal, 1000, (j) => pick(j, { id: 64, reference: 100, quote: 2000, note: 5000, createdAt: 40 }));
+  const journal = list(v.journal, 1000, (j) => {
+    const base = pick(j, { id: 64, reference: 100, quote: 2000, note: 5000, createdAt: 40 });
+    const updatedAt = (j as Obj)?.updatedAt;
+    if (!base || updatedAt === undefined) return base;
+    return isStr(updatedAt, 40) ? { ...base, updatedAt } : null;
+  });
   const scriptureProgress =
     isObj(v.scriptureProgress) &&
     Object.keys(v.scriptureProgress).length <= 50 &&
     Object.entries(v.scriptureProgress).every(([k, n]) => k.length <= 50 && typeof n === "number" && n >= 0 && n <= 100)
       ? (v.scriptureProgress as Record<string, number>)
       : null;
-  // Tabs opened before these two fields existed don't send them
+  // Tabs opened before these fields existed don't send them
   const bestStreak = v.bestStreak ?? 0;
+  const deletedIds = list(v.deletedIds ?? [], MAX_DELETED_IDS, (id) => (isStr(id, 64) ? id : null));
   const readVerses = parseReadVerses(v.readVerses ?? {});
   const lastReadDate = v.lastReadDate ?? "";
 
   if (
-    !streakHistory || !bookmarks || !journal || !scriptureProgress || !readVerses || !isInt(bestStreak, 100_000) ||
+    !streakHistory || !bookmarks || !journal || !scriptureProgress || !readVerses || !deletedIds || !isInt(bestStreak, 100_000) ||
     !isInt(v.versesRead, 10_000_000) || !isInt(v.streakDays, 100_000) || !isInt(v.milestones, 100_000) ||
     !isInt(v.readingPathIndex, 1000) || !isStr(v.currentReadingPath, 50) || !isStr(lastReadDate, 10)
   ) {
@@ -76,6 +84,7 @@ export function parseProgress(v: unknown): UserProgress | null {
     streakHistory,
     bookmarks: bookmarks as unknown as UserProgress["bookmarks"],
     journal: journal as unknown as UserProgress["journal"],
+    deletedIds,
     readVerses,
     scriptureProgress,
   };

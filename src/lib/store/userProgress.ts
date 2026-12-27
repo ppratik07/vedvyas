@@ -3,6 +3,7 @@
 import type { UserProgress, Bookmark, JournalEntry } from "@/lib/types";
 import { getAuthUser, logoutUser } from "@/lib/store/auth";
 import { emitStoreChange } from "@/lib/store/events";
+import { MAX_DELETED_IDS } from "@/lib/validation";
 import { addReadVerse, withDerived } from "@/lib/progress";
 
 export const STORAGE_KEY = "vedvyas_progress";
@@ -17,6 +18,7 @@ export const FRESH_PROGRESS: UserProgress = {
   milestones: 0,
   bookmarks: [],
   journal: [],
+  deletedIds: [],
   readVerses: {},
   scriptureProgress: {},
   currentReadingPath: "bhagavad-gita",
@@ -140,5 +142,24 @@ export function addJournalEntry(entry: Omit<JournalEntry, "id" | "createdAt">): 
   saveProgress({
     ...p,
     journal: [{ ...entry, id: `j${Date.now()}`, createdAt: new Date().toISOString() }, ...p.journal],
+  });
+}
+
+export function updateJournalNote(id: string, note: string): void {
+  const p = getProgress();
+  saveProgress({
+    ...p,
+    journal: p.journal.map((j) => (j.id === id ? { ...j, note, updatedAt: new Date().toISOString() } : j)),
+  });
+}
+
+/** Removes bookmarks or journal entries here and, once synced, from the account. */
+export function removeEntries(ids: string[]): void {
+  const p = getProgress();
+  saveProgress({
+    ...p,
+    bookmarks: p.bookmarks.filter((b) => !ids.includes(b.id)),
+    journal: p.journal.filter((j) => !ids.includes(j.id)),
+    deletedIds: [...p.deletedIds, ...ids].slice(-MAX_DELETED_IDS),
   });
 }

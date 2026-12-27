@@ -20,7 +20,7 @@ interface ReaderClientProps {
 export default function ReaderClient({ verse, scripture, chapter, verseNum }: ReaderClientProps) {
   const [fontSize, setFontSize] = useState(16);
   const [copied, setCopied] = useState(false);
-  const { reference, bookmarked, bookmark } = useVerseBookmark(verse, scripture, chapter, verseNum);
+  const { reference, bookmarked, toggleBookmark } = useVerseBookmark(verse, scripture, chapter, verseNum);
 
   useEffect(() => {
     markVerseRead(scripture, chapter, verseNum);
@@ -55,10 +55,10 @@ export default function ReaderClient({ verse, scripture, chapter, verseNum }: Re
           <ZoomOut size={16} />
         </button>
         <button
-          onClick={bookmark}
+          onClick={toggleBookmark}
           className="p-1.5 text-[#8B6344] hover:text-[#C17D3C] rounded hover:bg-[#F5E6D0]"
-          title={bookmarked ? "Bookmarked" : "Bookmark this verse"}
-          aria-label={bookmarked ? "Bookmarked" : "Bookmark this verse"}
+          title={bookmarked ? "Remove bookmark" : "Bookmark this verse"}
+          aria-label={bookmarked ? "Remove bookmark" : "Bookmark this verse"}
         >
           <Bookmark size={16} className={bookmarked ? "fill-[#C17D3C] text-[#C17D3C]" : ""} />
         </button>
