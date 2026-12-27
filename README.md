@@ -11,14 +11,14 @@ journal entries, and AI-assisted study tools.
 - Create an account and track reading progress
 - Save bookmarks and journal entries
 - Explore daily contemplation and study resources
-- Use OpenAI or Gemini for AI-generated study responses
+- Use Azure OpenAI or OpenAI for AI-generated study responses
 
 ## Prerequisites
 
 - Node.js 20 or newer
 - npm
 - A PostgreSQL database
-- Optional: an OpenAI API key or Gemini API key
+- Optional: an Azure OpenAI deployment or an OpenAI API key
 
 ## Run Locally
 
@@ -45,15 +45,18 @@ journal entries, and AI-assisted study tools.
 
    ```dotenv
    DATABASE_URL="postgresql://user:password@localhost:5432/vedvyas"
+   SESSION_SECRET=""
    OPENAI_API_KEY=""
-   GEMINI_API_KEY=""
-   NEXT_PUBLIC_BASE_URL="http://localhost:3000"
+   AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com"
+   AZURE_OPENAI_API_KEY=""
+   AZURE_OPENAI_DEPLOYMENT=""
    ```
 
-   `DATABASE_URL` is required for authentication and progress features.
-   `OPENAI_API_KEY` and `GEMINI_API_KEY` are optional. If neither key is
-   configured, search falls back to its built-in sample response. The
-   `NEXT_PUBLIC_BASE_URL` setting is optional for local development.
+   `SESSION_SECRET` signs login cookies and must be at least 32 characters; generate
+   one with `openssl rand -hex 32`. `DATABASE_URL` is required for authentication and progress features.
+   AI settings are optional. Set all three `AZURE_OPENAI_*` values to use Azure, or
+   `OPENAI_API_KEY` to use OpenAI. With neither, search returns a built-in sample
+   response.
 
 5. Create the database tables using Drizzle:
 

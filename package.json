@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@google/genai": "^1.51.0",
     "@supabase/ssr": "0.10.3",
     "@supabase/supabase-js": "2.109.0",
     "@types/bcryptjs": "^2.4.6",
@@ -18,7 +17,7 @@
     "drizzle-orm": "^0.45.2",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.14.0",
-    "next": "16.2.4",
+    "next": "16.5.3",
     "openai": "^6.35.0",
     "postgres": "^3.4.9",
     "react": "19.2.4",
@@ -30,7 +29,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.5.3",
     "supabase": "3.8.0",
     "tailwindcss": "^4",
     "typescript": "^5"

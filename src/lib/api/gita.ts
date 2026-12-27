@@ -1,11 +1,11 @@
 import type { GitaVerse } from "@/lib/types";
 import { GITA_VERSE_COUNTS } from "@/lib/data/scriptures";
 
-const BASE_URL = "https://vedicscriptures.github.io/slok";
+const BASE_URL = "https://vedicscriptures.github.io/bhagavad-gita";
 
 export async function fetchGitaVerse(chapter: number, verse: number): Promise<GitaVerse | null> {
   try {
-    const res = await fetch(`${BASE_URL}/${chapter}/${verse}`, {
+    const res = await fetch(`${BASE_URL}/${chapter}/${verse}/`, {
       next: { revalidate: 86400 }, // cache 24 hours
     });
     if (!res.ok) return null;
