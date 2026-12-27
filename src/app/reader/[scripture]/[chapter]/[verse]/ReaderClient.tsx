@@ -6,6 +6,7 @@ import { markVerseRead } from "@/lib/store/userProgress";
 import { ZoomIn, ZoomOut, Share2, Bookmark } from "lucide-react";
 import VerseDisplay from "@/components/reader/VerseDisplay";
 import Commentary from "@/components/reader/Commentary";
+import AskVerse from "@/components/reader/AskVerse";
 import ScholarlyNote from "@/components/reader/ScholarlyNote";
 import VerseNavigation from "@/components/reader/VerseNavigation";
 import type { GitaVerse } from "@/lib/types";
@@ -15,9 +16,10 @@ interface ReaderClientProps {
   scripture: string;
   chapter: number;
   verseNum: number;
+  canAsk: boolean;
 }
 
-export default function ReaderClient({ verse, scripture, chapter, verseNum }: ReaderClientProps) {
+export default function ReaderClient({ verse, scripture, chapter, verseNum, canAsk }: ReaderClientProps) {
   const [fontSize, setFontSize] = useState(16);
   const [copied, setCopied] = useState(false);
   const { reference, bookmarked, toggleBookmark } = useVerseBookmark(verse, scripture, chapter, verseNum);
@@ -90,6 +92,9 @@ export default function ReaderClient({ verse, scripture, chapter, verseNum }: Re
           )}
           <VerseDisplay verse={verse} fontSize={fontSize} />
           <Commentary verse={verse} />
+          {canAsk && (
+            <AskVerse scripture={scripture} chapter={chapter} verse={verseNum} reference={reference} quote={verse.slok.slice(0, 500)} />
+          )}
         </div>
 
         {/* Right: scholarly notes */}

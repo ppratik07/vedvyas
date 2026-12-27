@@ -9,7 +9,8 @@ journal entries, and AI-assisted study tools.
 - Browse Bhagavad Gita verses and related commentary
 - Search scripture concepts and view related citations
 - Create an account and track reading progress
-- Save bookmarks and journal entries
+- Save, edit and export bookmarks and journal entries
+- Ask AI questions about the verse you are reading
 - Explore daily contemplation and study resources
 - Use Azure OpenAI or OpenAI for AI-generated study responses
 

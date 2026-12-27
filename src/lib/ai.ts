@@ -23,20 +23,30 @@ export function isAiConfigured(): boolean {
   return getClient() !== null;
 }
 
-/** Returns the model's reply with any markdown code fence removed. */
-export async function complete(prompt: string, system?: string, maxTokens = 2000): Promise<string> {
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+/** Returns the model's reply, or "" if it sent none. */
+export async function chat(messages: ChatMessage[], maxTokens = 2000): Promise<string> {
   const ai = getClient();
   if (!ai) throw new Error("No AI provider configured");
 
   const completion = await ai.client.chat.completions.create({
     model: ai.model,
-    messages: [
-      ...(system ? [{ role: "system" as const, content: system }] : []),
-      { role: "user" as const, content: prompt },
-    ],
+    messages,
     // Accepted by both older and reasoning models (unlike max_tokens/temperature)
     max_completion_tokens: maxTokens,
   });
-  const raw = completion.choices[0]?.message?.content ?? "{}";
-  return raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  return (completion.choices[0]?.message?.content ?? "").trim();
+}
+
+/** Returns the model's reply with any markdown code fence removed. */
+export async function complete(prompt: string, system?: string, maxTokens = 2000): Promise<string> {
+  const raw = await chat(
+    [...(system ? [{ role: "system" as const, content: system }] : []), { role: "user", content: prompt }],
+    maxTokens,
+  );
+  return (raw || "{}").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 }
