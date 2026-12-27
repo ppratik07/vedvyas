@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@google/genai": "^1.51.0",
+    "@supabase/ssr": "0.10.3",
+    "@supabase/supabase-js": "2.109.0",
     "@types/bcryptjs": "^2.4.6",
     "bcryptjs": "^3.0.3",
     "drizzle-kit": "^0.31.10",
@@ -29,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
+    "supabase": "3.8.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
