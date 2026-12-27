@@ -6,7 +6,7 @@ export const accounts = pgTable("accounts", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}).enableRLS();
 
 export const userProgress = pgTable("user_progress", {
   id: text("id").primaryKey(),
@@ -25,7 +25,13 @@ export const userProgress = pgTable("user_progress", {
   currentReadingPath: text("current_reading_path").default("bhagavad-gita").notNull(),
   readingPathIndex: integer("reading_path_index").default(0).notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}).enableRLS();
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+}).enableRLS();
 
 export type Account = typeof accounts.$inferSelect;
 export type UserProgressRow = typeof userProgress.$inferSelect;

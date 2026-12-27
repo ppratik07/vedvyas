@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
-import { GoogleGenAI } from "@google/genai";
+import { complete, isAiConfigured } from "@/lib/ai";
 import type { SearchResult } from "@/lib/types";
+import { allow } from "@/lib/rate-limit";
+import { clientIp, readJson, tooManyRequests } from "@/lib/request";
 
 const SYSTEM_PROMPT = `You are a scholar of Hindu scriptures — the Vedas, Upanishads, Bhagavad Gita, Ramayana, and Mahabharata. When answering questions:
 1. Draw from multiple scriptures when relevant.
@@ -27,7 +28,9 @@ function sanitizeInput(input: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    if (!(await allow("search", clientIp(req), 10, 60))) return tooManyRequests();
+
+    const body = await readJson(req);
     if (!body || typeof body.query !== "string") {
       return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
     }
@@ -37,11 +40,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Query is required" }, { status: 400 });
     }
 
-    const openaiKey = process.env.OPENAI_API_KEY;
-    const geminiKey = process.env.GEMINI_API_KEY;
-
     // No keys configured — return mock data
-    if (!openaiKey && !geminiKey) {
+    if (!isAiConfigured()) {
       const mock: SearchResult = {
         synthesis: `<p>In the <em>Bhagavad Gita</em>, <strong>Karma</strong> is not merely a system of cosmic retribution, but a path toward spiritual liberation (<em>Moksha</em>). Krishna emphasizes that action is inevitable for all living beings, yet the binding nature of action can be transcended through the practice of <strong>Nishkama Karma</strong> — action performed without attachment to the results.</p><p>&ldquo;You have a right to perform your prescribed duty, but you are not entitled to the fruits of actions. Never consider yourself to be the cause of the results of your activities, nor be attached to inaction.&rdquo;</p><p>The synthesis of various commentaries suggests that 'Karma' operates on three levels: <strong>Karma</strong> (right action), <em>Vikarma</em> (wrong action), and <strong>Akarma</strong> (inaction or selfless action). To achieve tranquility, one must transform everyday work into a form of sacrificial offering (<em>Yajna</em>), thereby neutralizing the karmic seeds that lead to further rebirth.</p>`,
         citations: [
@@ -55,31 +55,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(mock);
     }
 
-    let raw: string;
+    // Caps total AI spend even if client IPs are spoofed
+    if (!(await allow("ai-search", "global", 1000, 86400))) return tooManyRequests();
 
-    if (openaiKey) {
-      // Use OpenAI
-      raw = await callOpenAI(openaiKey, query);
-    } else {
-      // Try Gemini first, fall back to OpenAI on quota error
-      try {
-        const ai = new GoogleGenAI({ apiKey: geminiKey! });
-        const response = await ai.models.generateContent({
-          model: "gemini-2.0-flash",
-          contents: `${SYSTEM_PROMPT}\n\nQuestion: ${query}`,
-        });
-        raw = response.text ?? "{}";
-        raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-      } catch (geminiErr: unknown) {
-        const status = (geminiErr as { status?: number })?.status;
-        if (status === 429 && openaiKey) {
-          console.warn("Gemini quota exceeded, falling back to OpenAI");
-          raw = await callOpenAI(openaiKey, query);
-        } else {
-          throw geminiErr;
-        }
-      }
-    }
+    const raw = await complete(`Question: ${query}`, SYSTEM_PROMPT, 4000);
+
     let result: SearchResult;
     try {
       result = JSON.parse(raw);
@@ -92,31 +72,24 @@ export async function POST(req: NextRequest) {
       };
     }
 
-    // Add hrefs to citations
-    result.citations = (result.citations ?? []).map((c) => ({
-      ...c,
-      href: citationToHref(c.id),
-    }));
+    // Model output may not match the expected shape; normalize before returning
+    result = {
+      synthesis: String(result?.synthesis ?? ""),
+      visualStudyTitle: String(result?.visualStudyTitle ?? "Scriptural Study"),
+      relatedConcepts: (Array.isArray(result?.relatedConcepts) ? result.relatedConcepts : []).map(String),
+      citations: (Array.isArray(result?.citations) ? result.citations : []).map((c) => ({
+        id: String(c?.id ?? ""),
+        verse: String(c?.verse ?? ""),
+        context: String(c?.context ?? ""),
+        href: citationToHref(String(c?.id ?? "")),
+      })),
+    };
 
     return NextResponse.json(result);
   } catch (err: unknown) {
     console.error("Search API error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
-
-async function callOpenAI(apiKey: string, query: string): Promise<string> {
-  const openai = new OpenAI({ apiKey });
-  const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: `Question: ${query}` },
-    ],
-    temperature: 0.7,
-    max_tokens: 1200,
-  });
-  return completion.choices[0]?.message?.content ?? "{}";
 }
 
 function citationToHref(id: string): string {

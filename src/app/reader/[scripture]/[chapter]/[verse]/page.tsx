@@ -5,6 +5,7 @@ import { fetchGitaVerse, FALLBACK_VERSE } from "@/lib/api/gita";
 import type { GitaVerse } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { SCRIPTURES } from "@/lib/data/scriptures";
+import { getGeneratedVerse, isValidVerseRef } from "@/lib/verse-generator";
 
 interface Params {
   params: Promise<{
@@ -70,18 +71,12 @@ const STATIC_FALLBACKS: Record<string, GitaVerse> = {
 };
 
 async function fetchNonGitaVerse(scripture: string, chapter: number, verse: number): Promise<GitaVerse> {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
-    const res = await fetch(
-      `${baseUrl}/api/verse/${scripture}/${chapter}/${verse}`,
-      { next: { revalidate: 86400 } }
-    );
-    if (res.ok) {
-      const data = await res.json() as GitaVerse;
-      if (data.slok) return { ...data, chapter, verse };
+  if (isValidVerseRef(scripture, chapter, verse)) {
+    try {
+      return await getGeneratedVerse(scripture, chapter, verse);
+    } catch (err) {
+      console.error("[reader]", (err as Error).message);
     }
-  } catch {
-    // fall through to static fallback
   }
   const fallback = STATIC_FALLBACKS[scripture] ?? STATIC_FALLBACKS["rig-veda"];
   return { ...fallback, _id: `${scripture}-${chapter}-${verse}`, chapter, verse };

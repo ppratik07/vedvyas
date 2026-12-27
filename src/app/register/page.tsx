@@ -32,7 +32,7 @@ export default function RegisterPage() {
 
     if (!name.trim()) return setError("Please enter your full name.");
     if (!email.includes("@")) return setError("Please enter a valid email address.");
-    if (password.length < 6) return setError("Password must be at least 6 characters.");
+    if (password.length < 8) return setError("Password must be at least 8 characters.");
     if (password !== confirm) return setError("Passwords do not match.");
 
     setLoading(true);
@@ -48,7 +48,7 @@ export default function RegisterPage() {
         return setError(data.error ?? "Registration failed. Please try again.");
       }
       login(data.name!, data.email!, data.id!);
-      await loadProgressFromDb(data.id!);
+      await loadProgressFromDb();
       router.push("/");
     } catch {
       setLoading(false);

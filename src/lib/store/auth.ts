@@ -32,4 +32,5 @@ export function loginUser(name: string, email: string, accountId: string): AuthU
 
 export function logoutUser(): void {
   localStorage.removeItem(AUTH_KEY);
+  fetch("/api/auth/logout", { method: "POST", keepalive: true }).catch(() => {/* best-effort */});
 }

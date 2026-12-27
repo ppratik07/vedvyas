@@ -1,7 +1,7 @@
 "use client";
 
 import type { UserProgress, Bookmark, JournalEntry } from "@/lib/types";
-import { getAuthUser } from "@/lib/store/auth";
+import { getAuthUser, logoutUser } from "@/lib/store/auth";
 
 const STORAGE_KEY = "vedvyas_progress";
 
@@ -57,8 +57,13 @@ export function saveProgress(progress: UserProgress): void {
     fetch("/api/progress", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ accountId: auth.accountId, progress }),
-    }).catch(() => {/* best-effort */});
+      body: JSON.stringify({ progress }),
+    })
+      .then((res) => {
+        // Session missing or expired: drop the stale client-side login
+        if (res.status === 401) logoutUser();
+      })
+      .catch(() => {/* best-effort */});
   }
 }
 
@@ -66,9 +71,9 @@ export function saveProgress(progress: UserProgress): void {
  * Load progress from DB into localStorage.
  * Called on login so the user sees their real data immediately.
  */
-export async function loadProgressFromDb(accountId: string): Promise<void> {
+export async function loadProgressFromDb(): Promise<void> {
   try {
-    const res = await fetch(`/api/progress?accountId=${encodeURIComponent(accountId)}`);
+    const res = await fetch("/api/progress");
     if (!res.ok) return;
     const data = await res.json() as { progress?: UserProgress };
     if (data.progress) {

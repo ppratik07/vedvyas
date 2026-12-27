@@ -73,7 +73,7 @@ export default function LoginPage() {
         setLoading(false);
         return setError(data.error ?? "Sign in failed. Please try again.");
       }
-      await loadProgressFromDb(data.id!);
+      await loadProgressFromDb();
       login(data.name!, data.email!, data.id!);
       router.push("/");
     } catch {

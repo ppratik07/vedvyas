@@ -3,13 +3,17 @@ import { db } from "@/lib/db";
 import { userProgress } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import type { UserProgress } from "@/lib/types";
+import { getSessionAccountId } from "@/lib/session";
+import { allow } from "@/lib/rate-limit";
+import { readJson, tooManyRequests } from "@/lib/request";
+import { parseProgress } from "@/lib/validation";
 
-// GET /api/progress?accountId=xxx
-export async function GET(req: NextRequest) {
-  const accountId = req.nextUrl.searchParams.get("accountId");
-  if (!accountId) return NextResponse.json({ error: "accountId is required" }, { status: 400 });
-
+// GET /api/progress — returns the signed-in user's progress
+export async function GET() {
   try {
+    const accountId = await getSessionAccountId();
+    if (!accountId) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+
     const rows = await db.select().from(userProgress).where(eq(userProgress.accountId, accountId));
     if (rows.length === 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -34,13 +38,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PUT /api/progress  — body: { accountId, progress }
+// PUT /api/progress  — body: { progress }
 export async function PUT(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { accountId, progress } = body as { accountId?: string; progress?: UserProgress };
+    const accountId = await getSessionAccountId();
+    if (!accountId) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-    if (!accountId || !progress) return NextResponse.json({ error: "accountId and progress are required" }, { status: 400 });
+    if (!(await allow("progress", accountId, 120, 60))) return tooManyRequests();
+
+    const body = await readJson(req, 1_000_000);
+    const progress = parseProgress(body?.progress);
+    if (!progress) return NextResponse.json({ error: "Invalid progress" }, { status: 400 });
 
     await db
       .update(userProgress)

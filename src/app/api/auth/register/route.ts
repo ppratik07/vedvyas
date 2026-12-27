@@ -3,16 +3,25 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { accounts, userProgress } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { createSession } from "@/lib/session";
+import { allow } from "@/lib/rate-limit";
+import { clientIp, readJson, tooManyRequests } from "@/lib/request";
 import { randomUUID } from "crypto";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { name, email, password } = body as { name?: string; email?: string; password?: string };
+    // Also slows down probing for which emails are registered
+    if (!(await allow("register", clientIp(req), 5, 3600))) return tooManyRequests();
 
-    if (!name?.trim()) return NextResponse.json({ error: "Name is required" }, { status: 400 });
-    if (!email?.includes("@")) return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
-    if (!password || password.length < 6) return NextResponse.json({ error: "Password must be at least 6 characters" }, { status: 400 });
+    const body = await readJson(req);
+    const name = body?.name;
+    const email = body?.email;
+    const password = body?.password;
+
+    if (typeof name !== "string" || !name.trim() || name.length > 100) return NextResponse.json({ error: "Name is required (up to 100 characters)" }, { status: 400 });
+    if (typeof email !== "string" || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+    // bcrypt ignores everything past 72 bytes
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) return NextResponse.json({ error: "Password must be 8 to 72 characters" }, { status: 400 });
 
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -26,17 +35,17 @@ export async function POST(req: NextRequest) {
     const accountId = randomUUID();
     const progressId = randomUUID();
 
-    await db.insert(accounts).values({
-      id: accountId,
-      name: name.trim(),
-      email: normalizedEmail,
-      password: hashed,
+    await db.transaction(async (tx) => {
+      await tx.insert(accounts).values({
+        id: accountId,
+        name: name.trim(),
+        email: normalizedEmail,
+        password: hashed,
+      });
+      await tx.insert(userProgress).values({ id: progressId, accountId });
     });
 
-    await db.insert(userProgress).values({
-      id: progressId,
-      accountId,
-    });
+    await createSession(accountId);
 
     return NextResponse.json({
       id: accountId,
@@ -45,6 +54,10 @@ export async function POST(req: NextRequest) {
       avatarInitial: name.trim().charAt(0).toUpperCase(),
     });
   } catch (err) {
+    // Unique violation: the same email registered concurrently
+    if ((err as { cause?: { code?: string } }).cause?.code === "23505") {
+      return NextResponse.json({ error: "An account with this email already exists" }, { status: 409 });
+    }
     console.error("[register]", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }

@@ -1,5 +1,6 @@
 import type { SearchResult } from "@/lib/types";
 import Link from "next/link";
+import { sanitizeSynthesis } from "@/lib/sanitize";
 import { Share2, BookmarkPlus, Sparkles } from "lucide-react";
 
 interface SearchResultCardProps {
@@ -30,7 +31,7 @@ export default function SearchResultCard({ result, query }: SearchResultCardProp
       <div className="px-6 py-5">
         <div
           className="text-sm text-[#3B2415] leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: result.synthesis }}
+          dangerouslySetInnerHTML={{ __html: sanitizeSynthesis(result.synthesis) }}
         />
       </div>
 
